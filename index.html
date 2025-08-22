@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <title>loading...</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  
+  <style>
+    /* 重置 & 基础样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    html, body {
+      min-height: 100%;
+      background: #f8f8f8;
+    }
+
+    /* 来自 xcfh.html 的跳动方块动画 */
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 50px;
+      height: 20px;   /* 仅作参照，伪元素会撑开 */
+      perspective: 200px;
+      transform: translate(-50%, -50%);
+    }
+
+    .loading::before,
+    .loading::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      background: #000;
+      animation: jumping 0.5s infinite alternate;
+    }
+
+    .loading::before {
+      left: 0;
+    }
+
+    .loading::after {
+      right: 0;
+      animation-delay: 0.15s;
+    }
+
+    @keyframes jumping {
+      0% {
+        transform: scale(1) translateY(0) rotateX(0deg);
+        box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+      }
+      100% {
+        transform: scale(1.2) translateY(-25px) rotateX(45deg);
+        box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 替换后的加载动画 -->
+  <div class="loading"></div>
+
+  <!-- 保留原脚本逻辑 -->
+  <script>
+    const apiUrl = "aHR0cDovL2M4OC4xNDQyODgueHl6L2luZGV4X2FwaS5waHA="; 
+
+    function getQueryString(name) {
+      const reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
+      const r = window.location.search.substr(1).match(reg);
+      return r ? decodeURIComponent(r[2]) : null;
+    }
+
+    window.onload = async function() {
+      const url = getQueryString("key");
+      const decodedApiUrl = atob(apiUrl); 
+
+      try {
+        const response = await fetch(decodedApiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `url=${encodeURIComponent(url)}`
+        });
+
+        const data = await response.json();
+
+        setTimeout(() => {
+          document.write(data.html);
+        }, 200);
+
+      } catch (error) {
+        console.error('请求失败:', error);
+      }
+    };
+  </script>
+</body>
+</html>
